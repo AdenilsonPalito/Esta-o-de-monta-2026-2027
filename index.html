@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard Executivo | Estação de Monta – IATF 2026/2027 – Jatobá Agro</title>
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <script src="assets/lib/echarts.min.js"></script>
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <div class="logo"><img src="assets/img/logo-jatoba.png" alt="Jatobá"></div>
+      <div>
+        <h1>Jatobá Agro e Pecuária LTDA</h1>
+        <p class="subtitulo">Quadro de Gestão a Vista – Estação de monta 2026/2027</p>
+      </div>
+    </div>
+    <div class="topo-dir"><span class="ponto-status" id="ponto-status"></span> <span id="atualizado-txt">Atualizado às <span id="atualizado">—</span></span></div>
+  </header>
+
+  <div class="painel-fixo" id="painel-fixo">
+  <div id="aviso" class="aviso" hidden></div>
+  <nav class="barra-setor">
+    <button class="setor-tab ativo" data-setor="Consolidado">Consolidado</button>
+    <button class="setor-tab" data-setor="Itaquirai">Itaquirai</button>
+    <button class="setor-tab" data-setor="Paranhos">Paranhos</button>
+    <span class="setor-nome">Visualizando: <b id="titulo-setor">Consolidado</b></span>
+    <span class="botoes">
+      <button id="btn-atualizar" class="btn primario" title="Lê novamente os arquivos Excel">⟳ Atualizar Dados</button>
+      <button id="btn-limpar" class="btn" title="Remove todos os filtros e volta ao Consolidado">✕ Limpar filtros</button>
+      <button id="btn-imprimir" class="btn" title="Imprimir / salvar em PDF">⎙</button>
+    </span>
+    <span class="status-linha"><span id="chip-data" class="chip">—</span> <span id="status-servidor" class="chip">…</span> <span id="status-validacao" class="chip">Validação…</span></span>
+  </nav>
+
+  <section class="filtros">
+    <div class="ms" data-dim="nucleo"><label>Fazenda (núcleo)</label><button class="ms-btn"><span>Todos</span>▾</button><div class="ms-pop"><div class="ms-lista"></div><button class="ms-limpar">Limpar</button></div></div>
+    <div class="ms" data-dim="retiro"><label>Retiro</label><button class="ms-btn"><span>Todos</span>▾</button><div class="ms-pop"><div class="ms-lista"></div><button class="ms-limpar">Limpar</button></div></div>
+    <div class="ms" data-dim="categoria"><label>Categoria animal</label><button class="ms-btn"><span>Todos</span>▾</button><div class="ms-pop"><div class="ms-lista"></div><button class="ms-limpar">Limpar</button></div></div>
+    <div class="ms" data-dim="estacao"><label>Estação de monta</label><button class="ms-btn"><span>Todos</span>▾</button><div class="ms-pop"><div class="ms-lista"></div><button class="ms-limpar">Limpar</button></div></div>
+    <div class="ms" data-dim="etapa"><label>Etapa de IATF</label><button class="ms-btn"><span>Todos</span>▾</button><div class="ms-pop"><div class="ms-lista"></div><button class="ms-limpar">Limpar</button></div></div>
+    <div class="ms" data-dim="mes"><label>Período (mês do D0)</label><button class="ms-btn"><span>Todos</span>▾</button><div class="ms-pop"><div class="ms-lista"></div><button class="ms-limpar">Limpar</button></div></div>
+    <div class="campo-data"><label>D0 de</label><input type="date" id="f-data-ini"></div>
+    <div class="campo-data"><label>até</label><input type="date" id="f-data-fim"></div>
+    <div class="ms" data-dim="situacao"><label>Situação do lote</label><button class="ms-btn"><span>Todos</span>▾</button><div class="ms-pop"><div class="ms-lista"></div><button class="ms-limpar">Limpar</button></div></div>
+  </section>
+  <div id="chips" class="chips"></div>
+  </div>
+
+  <main>
+    <section class="kpis">
+      <div class="kpi" id="k-plan"></div>
+      <div class="kpi" id="k-entr"></div>
+      <div class="kpi" id="k-ins"></div>
+      <div class="kpi" id="k-dg"></div>
+      <div class="kpi" id="k-pend"></div>
+      <div class="kpi" id="k-pren"></div>
+      <div class="kpi" id="k-vaz"></div>
+      <div class="kpi" id="k-taxa"></div>
+      <div class="kpi" id="k-meta"></div>
+      <div class="kpi" id="k-desv"></div>
+    </section>
+
+    <h2 class="secao">Execução da estação de monta</h2>
+    <section class="grade g2">
+      <div class="card" data-grafico="g-acum-d0"><div class="card-tit">Acumulado de matrizes na estação – previsto x realizado</div><div class="grafico"></div></div>
+      <div class="card" data-grafico="g-mes"><div class="card-tit">Planejado x realizado – entrada de matrizes por mês (D0)</div><div class="grafico"></div></div>
+      <div class="card" data-grafico="g-evolucao"><div class="card-tit">Evolução da estação – acumulado por data do D0</div><div class="grafico"></div></div>
+      <div class="card" data-grafico="g-donut"><div class="card-tit">Distribuição dos animais inseminados – prenhes, vazias e pendentes</div><div class="grafico"></div></div>
+    </section>
+
+    <h2 class="secao">Resultados por etapa de IATF</h2>
+    <section class="grade g2">
+      <div class="card" data-grafico="g-etapa"><div class="card-tit">Resultados da 1ª, 2ª, 3ª e 4ª IATF – quantidades</div><div class="grafico"></div></div>
+      <div class="card" data-grafico="g-taxa-etapa"><div class="card-tit">Taxa de prenhez por IATF x meta</div><div class="grafico"></div></div>
+      <div class="card" data-grafico="g-prev-prenhez"><div class="card-tit">Nº de prenhezes por IATF – previsto x realizado e acumulados</div><div class="grafico"></div></div>
+      <div class="card" data-grafico="g-ating"><div class="card-tit">Atingimento da meta de prenhez (realizado ÷ meta)</div><div class="grafico"></div></div>
+    </section>
+
+    <h2 class="secao">Resultados por categoria animal</h2>
+    <section class="grade g2">
+      <div class="card" data-grafico="g-cat-taxa"><div class="card-tit">Taxa de prenhez por categoria x meta
+        <select data-sel-etapa="g-cat-taxa"><option value="1">1ª IATF</option><option value="2">2ª IATF</option><option value="3">3ª IATF</option><option value="4">4ª IATF</option><option value="">Todas (sem meta)</option></select></div><div class="grafico"></div></div>
+      <div class="card" data-grafico="g-desvio"><div class="card-tit">Desvio em relação à meta, por categoria (p.p.)
+        <select data-sel-etapa="g-desvio"><option value="1">1ª IATF</option><option value="2">2ª IATF</option><option value="3">3ª IATF</option><option value="4">4ª IATF</option></select></div><div class="grafico"></div></div>
+      <div class="card" data-grafico="g-cat-dist"><div class="card-tit">Fêmeas prenhes, vazias e aguardando diagnóstico por categoria</div><div class="grafico alto"></div></div>
+      <div class="card">
+        <div class="card-tit">Quadro IATF por categoria
+          <span id="tabs-etapa" class="tabs"><button data-k="1">1ª IATF</button><button data-k="2">2ª IATF</button><button data-k="3">3ª IATF</button><button data-k="4">4ª IATF</button></span></div>
+        <div id="quadro-etapa" class="tabela-wrap"></div>
+      </div>
+    </section>
+
+    <h2 class="secao">Comparativos</h2>
+    <section class="grade g2">
+      <div class="card" data-grafico="g-setores"><div class="card-tit">Comparativo Itaquirai x Paranhos – taxa de prenhez <span class="dica">clique em um setor para filtrar</span></div><div class="grafico"></div></div>
+      <div class="card" data-grafico="g-nucleo"><div class="card-tit">Desempenho reprodutivo por
+        <select data-sel-nivel="g-nucleo"><option value="nucleo">Fazenda (núcleo)</option><option value="retiro">Retiro</option></select></div><div class="grafico"></div></div>
+    </section>
+
+    <h2 class="secao">Lotes <span id="qtd-lotes" class="muted"></span></h2>
+    <section class="card">
+      <div class="card-tit">Detalhamento por lote (aba BDD) <input id="busca-lote" type="search" placeholder="Buscar lote, categoria ou retiro…"></div>
+      <div id="tabela-lotes" class="tabela-wrap rolagem"></div>
+    </section>
+
+    <h2 class="secao" id="sec-validacao">Validação dos dados – Dashboard x Excel</h2>
+    <section class="card">
+      <div class="card-tit"><span id="val-resumo"></span>
+        <span class="acoes"><label><input type="checkbox" id="so-diverg"> mostrar só divergências/atenção</label> <button id="btn-csv" class="btn">⭳ Exportar CSV</button></span></div>
+      <div id="tabela-validacao" class="tabela-wrap rolagem"></div>
+    </section>
+
+    <div class="info-toggle"><button id="btn-info" class="btn" aria-expanded="false" aria-controls="info-extra">▸ Mostrar arquivos de origem e metodologia</button></div>
+    <div id="info-extra" hidden>
+    <h2 class="secao" id="sec-arquivos">Arquivos de origem</h2>
+    <section class="card"><div id="painel-arquivos" class="tabela-wrap"></div></section>
+
+    <section class="card notas">
+      <div class="card-tit">Metodologia</div>
+      <ul>
+        <li><b>Fonte:</b> aba BDD dos arquivos Itaquirai e Jatoba (setor Paranhos). O Consolidado é a soma das BDDs dos dois setores; a BDD do arquivo Consolidado é usada apenas para conferência, evitando contagem em duplicidade. Metas e previstos vêm da aba INPUT do arquivo do setor selecionado.</li>
+        <li><b>Fêmeas na estação</b> = Σ QT D01 (cada fêmea contada uma vez). <b>Inseminações</b> = Σ QT IA das etapas (procedimentos; uma fêmea ressincronizada conta uma vez em cada IATF).</li>
+        <li><b>Taxa de prenhez (P/IATF)</b> = Prenhes ÷ Diagnosticadas, por etapa; <b>Geral</b> = Σ Prenhes ÷ Σ Diagnosticadas das quatro IATFs (mesma fórmula do INPUT). Consolidado calculado pelos numeradores e denominadores, nunca pela média dos percentuais.</li>
+        <li><b>Vazias</b> = Diagnosticadas − Prenhes. <b>Diagnósticos pendentes</b> = inseminadas em lotes ainda sem DG lançado. “—” ou “Aguardando DG” indica resultado ainda não disponível (diferente de zero).</li>
+        <li><b>Fazenda (núcleo)</b> e <b>retiro</b> são lidos do código do lote (ex.: BA-<u>SD</u>-01 → fazenda BA, retiro SD), pois a BDD não possui essas colunas.</li>
+        <li>Lotes com “repasse” (novilhas encaminhadas ao touro) não têm inseminação na etapa correspondente; o texto não é somado, igual ao Excel.</li>
+      </ul>
+    </section>
+    </div>
+    <footer>
+      <div class="assinatura">
+        <div class="ass-ini">AM</div>
+        <div class="ass-txt">
+          <div class="ass-nome">Adenilson A. S. Moreira</div>
+          <div class="ass-linha"></div>
+          <div class="ass-cargo">Jatobá Agro e Pecuária Ltda – Controladoria Pecuária</div>
+        </div>
+      </div>
+      <div class="rodape-nota">Gráficos: Apache ECharts (local)</div>
+    </footer>
+  </main>
+
+  <script src="assets/js/util.js"></script>
+  <script src="assets/js/modelo.js"></script>
+  <script src="assets/js/validacao.js"></script>
+  <script src="assets/js/graficos.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
